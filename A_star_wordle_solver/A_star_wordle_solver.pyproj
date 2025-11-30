@@ -22,6 +22,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="A_star_wordle_solver.py" />
+    <Compile Include="wordle.py" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="wordlists\" />

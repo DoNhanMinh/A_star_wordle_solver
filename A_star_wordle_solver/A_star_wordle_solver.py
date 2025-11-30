@@ -4,8 +4,7 @@ from collections import Counter
 from typing import List, Tuple
 from pathlib import Path
 
-# Load a word list file (one word per line). Normalize to lowercase,
-# keep only 5-letter alphabetic words, remove duplicates, preserve order.
+
 def load_word_list(path: Path) -> List[str]:
     if path.exists():
         with path.open("r", encoding="utf-8") as fh:
@@ -19,7 +18,7 @@ def load_word_list(path: Path) -> List[str]:
                 out.append(w)
         return out
 
-    # Fallback minimal list (keeps previous demo behavior if file missing)
+
     return [
         "apple","beach","brain","bread","brush","chair","chest","chord","click","clock",
         "cloud","dance","diary","drink","drive","earth","feast","field","fruit","glass",
@@ -30,7 +29,7 @@ def load_word_list(path: Path) -> List[str]:
         "world","write","youth","zebra","lunch"
     ]
 
-# Location: project-root/wordlists/wordle_words.txt (relative to this script)
+
 DEFAULT_WORDLIST_PATH = Path(__file__).parent / "wordlists" / "wordle_words.txt"
 WORD_LIST = load_word_list(DEFAULT_WORDLIST_PATH)
 
@@ -141,7 +140,6 @@ class SearchNode:
 
 def find_best_guess_astar(candidates: List[str], all_words: List[str] = None) -> str:
     """
-    Find the best next guess using information gain with A* principles.
     Selects the guess that maximizes expected information gain.
     """
     if not candidates:
@@ -160,7 +158,6 @@ def find_best_guess_astar(candidates: List[str], all_words: List[str] = None) ->
     # Keep only words that exist in the allowed word list
     guess_pool = [g for g in guess_pool if g in all_words]
 
-    # Fallback: if guess_pool becomes empty, try a broader slice from all_words
     if not guess_pool:
         guess_pool = list(all_words[:50]) if all_words else candidates[:1]
 
@@ -201,7 +198,7 @@ def solve_wordle_astar(target_word: str, all_words: List[str], max_guesses: int 
     # closed: key -> best g_cost seen for that candidate-set
     closed = {}
 
-    while frontier and expanded_nodes < 10000:  # safety cap
+    while frontier and expanded_nodes < 10000:  
         current = heapq.heappop(frontier)
         expanded_nodes += 1
 
@@ -216,7 +213,7 @@ def solve_wordle_astar(target_word: str, all_words: List[str], max_guesses: int 
             continue
         closed[key] = current.g_cost
 
-        # Select a guess to branch on (you can consider multiple guesses here)
+        # Select a guess to branch on 
         guess = find_best_guess_astar(current.candidates, all_words)
 
         # Generate all possible feedback patterns observed across current candidates
@@ -225,7 +222,7 @@ def solve_wordle_astar(target_word: str, all_words: List[str], max_guesses: int 
             pat = get_pattern(guess, cand)
             pattern_groups.setdefault(pat, []).append(cand)
 
-        # Create successor nodes (one per possible feedback pattern)
+        # Create successor nodes
         for pat, group in pattern_groups.items():
             new_candidates = group  # already filtered by grouping
             # Skip impossible or empty branches
@@ -271,7 +268,7 @@ def parse_feedback(feedback_str: str) -> Tuple[int, ...]:
 
 
 def main():
-    """Interactive Wordle solver using A* Search."""
+    """Wordle solver using A* Search."""
     print("=" * 60)
     print("WORDLE SOLVER (A* Search)")
     print("=" * 60)
